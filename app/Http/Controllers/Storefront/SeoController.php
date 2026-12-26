@@ -8,15 +8,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 
 class SeoController extends Controller
 {
     public function sitemap(): Response
     {
-        $categories = Category::active()->orderBy('sort_order')->get(['slug', 'updated_at']);
-        $products = Product::active()->latest('updated_at')->get(['slug', 'updated_at']);
+        $xml = Cache::remember('luxe.sitemap_xml.v1', 1800, function (): string {
+            $categories = Category::active()->orderBy('sort_order')->get(['slug', 'updated_at']);
+            $products = Product::active()->latest('updated_at')->get(['slug', 'updated_at']);
 
-        $xml = view('storefront.seo.sitemap', compact('categories', 'products'))->render();
+            return view('storefront.seo.sitemap', compact('categories', 'products'))->render();
+        });
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }

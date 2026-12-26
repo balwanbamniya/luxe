@@ -41,8 +41,11 @@ class SetCurrencyContext
                 });
             }
 
-            if (Auth::check() && Schema::hasTable('wishlists')) {
-                $wishlistCount = Wishlist::where('user_id', Auth::id())->count();
+            if (Auth::check()) {
+                Auth::user()->loadMissing('role');
+                if (Schema::hasTable('wishlists')) {
+                    $wishlistCount = Wishlist::where('user_id', Auth::id())->count();
+                }
             }
 
             if (Schema::hasTable('carts')) {

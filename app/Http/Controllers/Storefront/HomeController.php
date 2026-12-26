@@ -11,12 +11,13 @@ use App\Models\Product;
 use App\Models\Wishlist;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     public function index(): View
     {
-        $banners = Banner::visible()->get();
+        $banners = Cache::remember('luxe.home_banners.v1', 900, fn () => Banner::visible()->get());
 
         $heroBanner = $banners->firstWhere('placement', 'hero');
         $promoBanner = $banners->firstWhere('placement', 'promo_banner');
