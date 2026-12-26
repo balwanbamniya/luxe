@@ -1,0 +1,5 @@
+CREATE DATABASE IF NOT EXISTS `luxe` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS `luxe_testing` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON `luxe`.* TO 'luxe'@'%';
+GRANT ALL PRIVILEGES ON `luxe_testing`.* TO 'luxe'@'%';
+FLUSH PRIVILEGES;

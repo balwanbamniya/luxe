@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: luxe_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - luxe_network
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: luxe_nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - luxe_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: luxe_mysql
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-33060}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-luxe_root_secret}
+      MYSQL_DATABASE: ${DB_DATABASE:-luxe}
+      MYSQL_USER: ${DB_USERNAME:-luxe}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-luxe_secret}
+    volumes:
+      - luxe_mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-p${DB_ROOT_PASSWORD:-luxe_root_secret}", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - luxe_network
+
+networks:
+  luxe_network:
+    driver: bridge
+
+volumes:
+  luxe_mysql_data:
