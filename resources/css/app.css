@@ -6,6 +6,63 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --color-luxe-bg: #F7F5F0;
+    --color-luxe-surface: #EFECE6;
+    --color-luxe-white: #FFFFFF;
+    --color-luxe-ink: #0F0F0E;
+    --color-luxe-charcoal: #22211F;
+    --color-luxe-muted: #6E6A63;
+    --color-luxe-border: #DEDAD2;
+    --color-luxe-accent: #8C7355;
+    --color-luxe-success: #2C4A3E;
+    --color-luxe-danger: #8B2635;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-luxe-bg);
+        color: var(--color-luxe-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background-color: #0F0F0E;
+        color: #F7F5F0;
+    }
+}
+
+@layer components {
+    .btn-luxe {
+        @apply inline-flex items-center justify-center gap-2.5 bg-luxe-ink text-luxe-bg px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 hover:bg-luxe-charcoal focus:outline-none focus:ring-1 focus:ring-luxe-ink disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer;
+    }
+
+    .btn-luxe-outline {
+        @apply inline-flex items-center justify-center gap-2.5 border border-luxe-ink bg-transparent text-luxe-ink px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 hover:bg-luxe-ink hover:text-luxe-bg focus:outline-none focus:ring-1 focus:ring-luxe-ink cursor-pointer;
+    }
+
+    .btn-luxe-ghost {
+        @apply inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-luxe-ink underline-offset-8 hover:underline transition-colors cursor-pointer;
+    }
+
+    .input-luxe {
+        @apply w-full border border-luxe-border bg-white px-4 py-3 text-sm text-luxe-ink placeholder:text-luxe-muted/60 transition-colors duration-200 focus:border-luxe-ink focus:outline-none;
+    }
+
+    .label-luxe {
+        @apply block text-[11px] font-medium uppercase tracking-[0.16em] text-luxe-muted mb-2;
+    }
+
+    .eyebrow-luxe {
+        @apply text-[11px] font-medium uppercase tracking-[0.22em] text-luxe-muted;
+    }
 }
