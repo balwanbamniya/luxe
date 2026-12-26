@@ -46,6 +46,7 @@ class AuthController extends Controller
         }
 
         $previousSessionId = $request->session()->getId();
+        $guestCartId = (int) $request->session()->get('luxe_guest_cart_id', 0);
 
         if (! Auth::attempt([
             'email' => strtolower(trim($credentials['email'])),
@@ -75,7 +76,8 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         $user->update(['last_login_at' => now()]);
-        $this->cartService->mergeGuestCartOnLogin($previousSessionId, $user);
+        $request->session()->forget('luxe_guest_cart_id');
+        $this->cartService->mergeGuestCartOnLogin($previousSessionId, $user, $guestCartId);
 
         if ($user->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'));
@@ -99,6 +101,7 @@ class AuthController extends Controller
         ]);
 
         $previousSessionId = $request->session()->getId();
+        $guestCartId = (int) $request->session()->get('luxe_guest_cart_id', 0);
         $customerRole = Role::firstOrCreate(
             ['slug' => Role::CUSTOMER],
             ['name' => 'Customer', 'description' => 'Registered LUXE client account.']
@@ -116,7 +119,8 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        $this->cartService->mergeGuestCartOnLogin($previousSessionId, $user);
+        $request->session()->forget('luxe_guest_cart_id');
+        $this->cartService->mergeGuestCartOnLogin($previousSessionId, $user, $guestCartId);
 
         return redirect()->route('account.dashboard')
             ->with('success', 'Welcome to LUXE. Your client profile has been created.');

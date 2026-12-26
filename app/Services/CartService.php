@@ -36,7 +36,14 @@ class CartService
         if ($user) {
             $cart = (clone $query)->where('user_id', $user->id)->first();
         } else {
-            $cart = (clone $query)->whereNull('user_id')->where('session_id', $sessionId)->first();
+            $guestCartId = (int) session('luxe_guest_cart_id', 0);
+            $cart = null;
+            if ($guestCartId > 0) {
+                $cart = (clone $query)->whereNull('user_id')->whereKey($guestCartId)->first();
+            }
+            if (! $cart && $sessionId !== '') {
+                $cart = (clone $query)->whereNull('user_id')->where('session_id', $sessionId)->first();
+            }
         }
 
         if (! $cart && $createIfMissing) {
@@ -45,7 +52,11 @@ class CartService
                 'session_id' => $sessionId,
                 'currency_code' => $activeCurrency,
             ]);
-            $cart->load(['coupon', 'items.product.images', 'items.variant.inventory']);
+            $cart->load(['coupon', 'items.product.images', 'items.product.category', 'items.variant.inventory']);
+        }
+
+        if ($cart && ! $user) {
+            session(['luxe_guest_cart_id' => $cart->id]);
         }
 
         if ($cart && $cart->currency_code !== $activeCurrency && ! request()->routeIs('checkout.*')) {
@@ -63,16 +74,23 @@ class CartService
         }
     }
 
-    public function mergeGuestCartOnLogin(string $previousSessionId, User $user): void
+    public function mergeGuestCartOnLogin(string $previousSessionId, User $user, ?int $guestCartId = null): void
     {
-        if ($previousSessionId === '') {
-            return;
+        $guestCart = null;
+
+        if ($guestCartId && $guestCartId > 0) {
+            $guestCart = Cart::with('items.variant.inventory')
+                ->whereNull('user_id')
+                ->whereKey($guestCartId)
+                ->first();
         }
 
-        $guestCart = Cart::with('items.variant.inventory')
-            ->whereNull('user_id')
-            ->where('session_id', $previousSessionId)
-            ->first();
+        if (! $guestCart && $previousSessionId !== '') {
+            $guestCart = Cart::with('items.variant.inventory')
+                ->whereNull('user_id')
+                ->where('session_id', $previousSessionId)
+                ->first();
+        }
 
         if (! $guestCart || $guestCart->items->isEmpty()) {
             return;
