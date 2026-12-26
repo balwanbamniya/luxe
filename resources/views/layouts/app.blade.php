@@ -82,8 +82,8 @@
 
     <x-cart-drawer />
 
-    <!-- Floating Toast Notifications -->
-    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none" x-cloak>
+    <!-- Floating Toast Notifications (Bottom-left so right-side Bag Drawer CTAs remain unobstructed) -->
+    <div class="fixed bottom-6 left-6 z-50 flex flex-col gap-2.5 pointer-events-none" x-cloak>
         <template x-for="toast in $store.toast.items" :key="toast.id">
             <div class="pointer-events-auto min-w-[280px] max-w-sm px-5 py-3.5 text-xs tracking-[0.08em] shadow-xl border transition-all duration-300"
                  :class="toast.type === 'error' ? 'bg-rose-950 text-rose-50 border-rose-800' : 'bg-luxe-ink text-luxe-bg border-stone-800'">

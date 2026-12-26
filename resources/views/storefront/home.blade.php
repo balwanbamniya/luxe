@@ -112,7 +112,6 @@
                          alt="{{ $category->name }}"
                          width="900"
                          height="1200"
-                         loading="lazy"
                          decoding="async"
                          class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>

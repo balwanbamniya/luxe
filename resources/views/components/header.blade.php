@@ -7,9 +7,9 @@
 
 <header class="sticky top-0 z-40 bg-luxe-bg/95 backdrop-blur-md border-b border-luxe-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-        <div class="grid grid-cols-3 items-center h-20">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 h-20">
             <!-- Left Navigation -->
-            <div class="flex items-center gap-6">
+            <div class="flex items-center gap-5">
                 <button type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
                         class="lg:hidden p-1.5 -ml-1.5 text-luxe-ink"
@@ -19,7 +19,16 @@
                     </svg>
                 </button>
 
-                <nav class="hidden lg:flex items-center gap-7 text-[11px] font-medium uppercase tracking-[0.18em]">
+                @php
+                    $shortNavLabels = [
+                        'womens-tailoring' => 'Women',
+                        'mens-minimal' => 'Men',
+                        'outerwear-knitwear' => 'Outerwear',
+                        'leather-accessories' => 'Accessories',
+                    ];
+                @endphp
+
+                <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-medium uppercase tracking-[0.17em] whitespace-nowrap">
                     <a href="{{ route('shop.index') }}"
                        class="hover:text-luxe-muted transition-colors {{ request()->fullUrlIs(route('shop.index')) ? 'underline underline-offset-8' : '' }}">
                         Shop All
@@ -31,7 +40,7 @@
                     @foreach ($navCategories->take(3) as $navCat)
                         <a href="{{ route('shop.category', $navCat->slug) }}"
                            class="hover:text-luxe-muted transition-colors {{ request()->is('shop/' . $navCat->slug) ? 'underline underline-offset-8' : '' }}">
-                            {{ str_replace(["Women's ", "Men's ", ' & Knitwear', ' & Accessories'], ["Women", "Men", '', ''], $navCat->name) }}
+                            {{ $shortNavLabels[$navCat->slug] ?? \Illuminate\Support\Str::before($navCat->name, ' ') }}
                         </a>
                     @endforeach
                 </nav>
@@ -57,14 +66,14 @@
                         {{ $currentCurrency === 'USD' ? 'USD ($)' : 'INR (₹)' }}
                     </span>
                 @else
-                    <form action="{{ route('currency.switch') }}" method="POST" class="hidden sm:inline-flex items-center border border-luxe-border bg-white/70">
+                    <form action="{{ route('currency.switch') }}" method="POST" class="hidden sm:inline-flex items-center border border-luxe-border bg-white/70 shrink-0 whitespace-nowrap">
                         @csrf
                         <button type="submit" name="currency" value="INR"
-                                class="px-2.5 py-1 text-[10px] font-medium tracking-[0.15em] uppercase transition-colors cursor-pointer {{ $currentCurrency === 'INR' ? 'bg-luxe-ink text-luxe-bg' : 'text-luxe-muted hover:text-luxe-ink' }}">
+                                class="px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap {{ $currentCurrency === 'INR' ? 'bg-luxe-ink text-luxe-bg' : 'text-luxe-muted hover:text-luxe-ink' }}">
                             INR ₹
                         </button>
                         <button type="submit" name="currency" value="USD"
-                                class="px-2.5 py-1 text-[10px] font-medium tracking-[0.15em] uppercase transition-colors cursor-pointer {{ $currentCurrency === 'USD' ? 'bg-luxe-ink text-luxe-bg' : 'text-luxe-muted hover:text-luxe-ink' }}">
+                                class="px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap {{ $currentCurrency === 'USD' ? 'bg-luxe-ink text-luxe-bg' : 'text-luxe-muted hover:text-luxe-ink' }}">
                             USD $
                         </button>
                     </form>
@@ -112,7 +121,7 @@
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="hidden sm:inline-block text-[11px] font-medium uppercase tracking-[0.18em] hover:text-luxe-muted transition-colors">
+                       class="hidden sm:inline-block text-[11px] font-medium uppercase tracking-[0.18em] hover:text-luxe-muted transition-colors whitespace-nowrap">
                         Sign In
                     </a>
                 @endauth
